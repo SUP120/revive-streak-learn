@@ -52,6 +52,14 @@ export default {
 					DEFAULT: 'hsl(var(--card))',
 					foreground: 'hsl(var(--card-foreground))'
 				},
+				streak: {
+					DEFAULT: 'hsl(var(--streak))',
+					foreground: 'hsl(var(--streak-foreground))'
+				},
+				due: {
+					DEFAULT: 'hsl(var(--due))',
+					foreground: 'hsl(var(--due-foreground))'
+				},
 				sidebar: {
 					DEFAULT: 'hsl(var(--sidebar-background))',
 					foreground: 'hsl(var(--sidebar-foreground))',
