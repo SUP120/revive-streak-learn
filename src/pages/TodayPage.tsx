@@ -23,11 +23,13 @@ import {
   type Topic 
 } from '@/data/mockData';
 import { useToast } from '@/hooks/use-toast';
+import { useNotifications } from '@/hooks/useNotifications';
 
 export const TodayPage = () => {
   const [topics, setTopics] = useState<Topic[]>(mockTopics);
   const [stats] = useState(mockUserStats);
   const { toast } = useToast();
+  const { scheduleTopicReminder } = useNotifications();
 
   const todaysTopics = topics.filter(topic => topic.dueToday);
   const overdueTopics = topics.filter(topic => topic.overdue);
@@ -40,11 +42,11 @@ export const TodayPage = () => {
     const topic = topics.find(t => t.id === topicId);
     if (!topic) return;
 
-    setTopics(completeTopicReview(topicId));
+    setTopics(completeTopicReview(topicId, scheduleTopicReminder));
     
     toast({
       title: "Great job! 🎉",
-      description: `${topic.title} completed! Streak: ${topic.streak + 1} days`,
+      description: `${topic.title} completed! Reminder scheduled for next review`,
     });
   };
 

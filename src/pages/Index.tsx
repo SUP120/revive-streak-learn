@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Database, Smartphone, LogOut } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { NotificationSettings } from '@/components/NotificationSettings';
 
 const Index = () => {
   const { user, loading, signOut } = useAuth();
@@ -74,6 +75,8 @@ const Index = () => {
                 </Button>
               </CardContent>
             </Card>
+            
+            <NotificationSettings />
             
             <Card className="gradient-card border-border/50">
               <CardHeader>

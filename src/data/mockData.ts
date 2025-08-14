@@ -24,7 +24,7 @@ export interface UserStats {
 
 // Helper function to calculate next review date based on spaced repetition
 const calculateNextReview = (reviewCount: number, lastReviewed: Date = new Date()): Date => {
-  const intervals = [0, 2, 4, 11, 41]; // Days between reviews
+  const intervals = [0, 2, 2, 7, 30]; // Days between reviews: immediate, 2, 2, 7, 30
   const intervalIndex = Math.min(reviewCount, intervals.length - 1);
   const daysToAdd = intervals[intervalIndex];
   
@@ -131,11 +131,16 @@ export const getTodaysTopics = () => mockTopics.filter(topic => topic.dueToday);
 export const getOverdueTopics = () => mockTopics.filter(topic => topic.overdue);
 export const getCompletedTodayTopics = () => mockTopics.filter(topic => topic.completed && topic.dueToday);
 
-export const completeTopicReview = (topicId: string): Topic[] => {
+export const completeTopicReview = (topicId: string, scheduleNotification?: (topicId: string, title: string, reviewCount: number) => void): Topic[] => {
   return mockTopics.map(topic => {
     if (topic.id === topicId) {
       const newReviewCount = topic.reviewCount + 1;
       const nextReview = calculateNextReview(newReviewCount, new Date());
+      
+      // Schedule notification for next review if callback provided
+      if (scheduleNotification && newReviewCount <= 4) { // Only schedule for first 4 reviews
+        scheduleNotification(topicId, topic.title, newReviewCount);
+      }
       
       return {
         ...topic,
