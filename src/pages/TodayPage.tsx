@@ -1,176 +1,225 @@
-import { useState, useEffect } from 'react';
-import { StatsCard } from '@/components/StatsCard';
-import { TopicCard } from '@/components/TopicCard';
+import { AddTopicForm } from '@/components/AddTopicForm';
+import { TopicList } from '@/components/TopicList';
 import { ProgressRing } from '@/components/ProgressRing';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { 
   Brain, 
+  Zap, 
   Target, 
-  Flame, 
-  TrendingUp, 
   Calendar,
   AlertCircle,
   CheckCircle2,
-  Clock
+  Clock,
+  TrendingUp,
+  BookOpen,
+  Sparkles
 } from 'lucide-react';
-import { 
-  mockTopics, 
-  mockUserStats, 
-  getTodaysTopics, 
-  getOverdueTopics,
-  completeTopicReview,
-  type Topic 
-} from '@/data/mockData';
+import { useTopics } from '@/hooks/useTopics';
 import { useToast } from '@/hooks/use-toast';
-import { useNotifications } from '@/hooks/useNotifications';
 
 export const TodayPage = () => {
-  const [topics, setTopics] = useState<Topic[]>(mockTopics);
-  const [stats] = useState(mockUserStats);
+  const { 
+    topics, 
+    loading, 
+    completeTopicReview, 
+    deleteTopic, 
+    getTodaysTopics, 
+    getOverdueTopics, 
+    getStats,
+    SPACED_REPETITION_INTERVALS 
+  } = useTopics();
   const { toast } = useToast();
-  const { scheduleTopicReminder } = useNotifications();
 
-  const todaysTopics = topics.filter(topic => topic.dueToday);
-  const overdueTopics = topics.filter(topic => topic.overdue);
-  const completedToday = topics.filter(topic => topic.completed && topic.dueToday);
-  
-  const totalDueToday = todaysTopics.length + overdueTopics.length;
-  const completionRate = totalDueToday > 0 ? (completedToday.length / totalDueToday) * 100 : 0;
+  const todaysTopics = getTodaysTopics();
+  const overdueTopics = getOverdueTopics();
+  const stats = getStats();
 
-  const handleCompleteReview = (topicId: string) => {
-    const topic = topics.find(t => t.id === topicId);
-    if (!topic) return;
-
-    setTopics(completeTopicReview(topicId, scheduleTopicReminder));
-    
-    toast({
-      title: "Great job! 🎉",
-      description: `${topic.title} completed! Reminder scheduled for next review`,
-    });
+  const handleCompleteReview = async (topicId: string) => {
+    await completeTopicReview(topicId);
   };
 
   const getGreeting = () => {
     const hour = new Date().getHours();
-    if (hour < 12) return "Good morning! ☀️";
-    if (hour < 18) return "Good afternoon! 🌤️";
-    return "Good evening! 🌙";
+    if (hour < 12) return "rise & grind! ✨";
+    if (hour < 18) return "keep going! 💪";
+    return "night session! 🌙";
   };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <div className="animate-pulse gradient-genz w-12 h-12 rounded-full mx-auto"></div>
+          <p className="text-muted-foreground">Loading your topics...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-md mx-auto p-4 pb-20 space-y-6">
-      {/* Header */}
-      <div className="text-center space-y-2">
-        <h1 className="text-2xl font-bold gradient-primary bg-clip-text text-transparent">
+      {/* Gen Z Header */}
+      <div className="text-center space-y-3 relative">
+        <div className="absolute inset-0 gradient-genz opacity-20 blur-3xl rounded-full"></div>
+        <h1 className="text-3xl font-bold gradient-genz bg-clip-text text-transparent relative text-glow">
           Rewise
         </h1>
-        <p className="text-muted-foreground">{getGreeting()}</p>
+        <p className="text-primary font-medium">{getGreeting()}</p>
+        <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
+          <Sparkles className="h-3 w-3" />
+          <span>spaced repetition on autopilot</span>
+          <Sparkles className="h-3 w-3" />
+        </div>
       </div>
 
+      {/* About Our Strategy */}
+      <Card className="gradient-card border-primary/20 shadow-neon">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-lg flex items-center gap-2 text-primary">
+            <Brain className="h-5 w-5" />
+            The Science Behind Forever Memory
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <p className="text-sm text-foreground/90">
+            We use <span className="text-primary font-semibold">spaced repetition</span> - the scientifically proven method to move information from short-term to long-term memory forever.
+          </p>
+          <div className="flex items-center gap-1 text-xs text-muted-foreground">
+            <span>Review pattern:</span>
+            {SPACED_REPETITION_INTERVALS.map((days, index) => (
+              <div key={index} className="flex items-center gap-1">
+                <span className="bg-primary/20 text-primary px-2 py-1 rounded text-xs font-mono">
+                  {days}d
+                </span>
+                {index < SPACED_REPETITION_INTERVALS.length - 1 && (
+                  <span>→</span>
+                )}
+              </div>
+            ))}
+            <span>→ ♾️</span>
+          </div>
+          <p className="text-xs text-accent">
+            ✨ You'll get notified 2x before each review + on the day itself
+          </p>
+        </CardContent>
+      </Card>
+
+      {/* Add Topic Form */}
+      <AddTopicForm />
+
       {/* Daily Progress Overview */}
-      <Card className="gradient-card border-border/50">
+      <Card className="gradient-card border-primary/20 shadow-floating">
         <CardHeader className="text-center pb-2">
-          <CardTitle className="text-lg flex items-center justify-center gap-2">
-            <Calendar className="h-5 w-5" />
-            Today's Progress
+          <CardTitle className="text-lg flex items-center justify-center gap-2 text-primary">
+            <Target className="h-5 w-5" />
+            Today's Mission
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col items-center space-y-4">
           <ProgressRing 
-            progress={completionRate} 
+            progress={stats.completionRate} 
             size="lg"
             className="mb-2"
           />
           <div className="text-center">
-            <p className="text-2xl font-bold">{completedToday.length}/{totalDueToday}</p>
-            <p className="text-sm text-muted-foreground">Topics completed</p>
+            <p className="text-2xl font-bold text-primary">{stats.completedToday}/{stats.totalDue}</p>
+            <p className="text-sm text-muted-foreground">reviews completed</p>
           </div>
         </CardContent>
       </Card>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-2 gap-3">
-        <StatsCard
-          title="Current Streak"
-          value={stats.currentStreak}
-          subtitle="days in a row"
-          icon={<Flame className="h-4 w-4" />}
-          variant="streak"
-        />
-        <StatsCard
-          title="Total Reviews"
-          value={stats.totalReviews}
-          subtitle="this month"
-          icon={<Brain className="h-4 w-4" />}
-          variant="primary"
-        />
+      {/* Quick Stats */}
+      <div className="grid grid-cols-3 gap-3">
+        <Card className="gradient-card border-primary/20 text-center">
+          <CardContent className="p-3">
+            <div className="text-2xl font-bold text-primary">{stats.totalTopics}</div>
+            <div className="text-xs text-muted-foreground flex items-center justify-center gap-1">
+              <BookOpen className="h-3 w-3" />
+              topics
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="gradient-card border-accent/20 text-center">
+          <CardContent className="p-3">
+            <div className="text-2xl font-bold text-accent">{Math.round(stats.averageStreak)}</div>
+            <div className="text-xs text-muted-foreground flex items-center justify-center gap-1">
+              <TrendingUp className="h-3 w-3" />
+              avg streak
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="gradient-card border-due/20 text-center">
+          <CardContent className="p-3">
+            <div className="text-2xl font-bold text-due">{stats.overdueTopics}</div>
+            <div className="text-xs text-muted-foreground flex items-center justify-center gap-1">
+              <AlertCircle className="h-3 w-3" />
+              overdue
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Overdue Topics (if any) */}
       {overdueTopics.length > 0 && (
-        <Card className="border-due/20 bg-gradient-to-br from-due/5 to-due/10">
+        <Card className="border-due/30 bg-gradient-to-br from-due/10 to-due/5 shadow-floating">
           <CardHeader className="pb-3">
             <CardTitle className="text-lg flex items-center gap-2 text-due">
               <AlertCircle className="h-5 w-5" />
-              Overdue ({overdueTopics.length})
+              Overdue Alert! ({overdueTopics.length})
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3">
-            {overdueTopics.map((topic) => (
-              <TopicCard
-                key={topic.id}
-                topic={topic}
-                onComplete={handleCompleteReview}
-                variant="compact"
-              />
-            ))}
+          <CardContent>
+            <TopicList
+              topics={overdueTopics}
+              onComplete={handleCompleteReview}
+              onDelete={deleteTopic}
+              variant="today"
+            />
           </CardContent>
         </Card>
       )}
 
       {/* Today's Reviews */}
-      <Card className="gradient-card border-border/50">
+      <Card className="gradient-card border-primary/20 shadow-floating">
         <CardHeader className="pb-3">
-          <CardTitle className="text-lg flex items-center gap-2">
+          <CardTitle className="text-lg flex items-center gap-2 text-primary">
             <Clock className="h-5 w-5" />
             Due Today ({todaysTopics.length})
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent>
           {todaysTopics.length > 0 ? (
-            todaysTopics.map((topic) => (
-              <TopicCard
-                key={topic.id}
-                topic={topic}
-                onComplete={handleCompleteReview}
-                variant="compact"
-              />
-            ))
+            <TopicList
+              topics={todaysTopics}
+              onComplete={handleCompleteReview}
+              onDelete={deleteTopic}
+              variant="today"
+            />
           ) : (
             <div className="text-center py-8 text-muted-foreground">
-              <CheckCircle2 className="h-12 w-12 mx-auto mb-3 text-accent" />
-              <p className="font-medium">All caught up! 🎉</p>
-              <p className="text-sm">No topics due for review today</p>
+              <CheckCircle2 className="h-12 w-12 mx-auto mb-3 text-accent shadow-neon" />
+              <p className="font-medium text-accent">no cap, you're all caught up! 🔥</p>
+              <p className="text-sm">add more topics to keep the grind going</p>
             </div>
           )}
         </CardContent>
       </Card>
 
       {/* Quick Actions */}
-      {totalDueToday > 0 && completedToday.length < totalDueToday && (
+      {stats.totalDue > 0 && stats.completedToday < stats.totalDue && (
         <div className="flex gap-3">
           <Button 
-            variant="gradient" 
-            className="flex-1"
+            className="flex-1 gradient-genz text-glow shadow-neon hover:shadow-floating transition-all duration-300"
             onClick={() => {
-              // Review all would go to a focused review mode
               toast({
-                title: "Starting review session",
-                description: "Review mode coming soon!"
+                title: "Focus mode loading...",
+                description: "Batch review mode coming soon! 🚀"
               });
             }}
           >
-            Review All ({totalDueToday - completedToday.length})
+            <Zap className="h-4 w-4 mr-2" />
+            Review All ({stats.totalDue - stats.completedToday})
           </Button>
         </div>
       )}
