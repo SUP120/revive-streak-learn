@@ -1,13 +1,30 @@
 import { useState } from 'react';
+import { Navigate } from 'react-router-dom';
 import { Navigation } from '@/components/Navigation';
 import { TodayPage } from '@/pages/TodayPage';
 import { TopicsPage } from '@/pages/TopicsPage';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Database, Smartphone } from 'lucide-react';
+import { Database, Smartphone, LogOut } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
 
 const Index = () => {
+  const { user, loading, signOut } = useAuth();
   const [activeTab, setActiveTab] = useState('today');
+
+  // Redirect to auth if not authenticated
+  if (!user && !loading) {
+    return <Navigate to="/auth" replace />;
+  }
+
+  // Show loading state
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="animate-pulse">Loading...</div>
+      </div>
+    );
+  }
 
   const renderContent = () => {
     switch (activeTab) {
@@ -37,22 +54,24 @@ const Index = () => {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Database className="h-5 w-5" />
-                  Backend Setup Required
+                  Account Settings
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <p className="text-sm text-muted-foreground">
-                  To enable user authentication, data persistence, and push notifications, connect your app to Supabase.
-                </p>
                 <div className="space-y-2">
-                  <h4 className="font-medium">Features that need backend:</h4>
-                  <ul className="text-sm text-muted-foreground space-y-1">
-                    <li>• User accounts & sync across devices</li>
-                    <li>• Persistent topic storage</li>
-                    <li>• Push notifications for reviews</li>
-                    <li>• Progress tracking & analytics</li>
-                  </ul>
+                  <p className="text-sm text-muted-foreground">
+                    Signed in as: <span className="font-medium">{user?.email}</span>
+                  </p>
                 </div>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={signOut}
+                  className="flex items-center gap-2"
+                >
+                  <LogOut className="h-4 w-4" />
+                  Sign Out
+                </Button>
               </CardContent>
             </Card>
             
