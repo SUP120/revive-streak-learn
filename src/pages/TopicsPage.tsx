@@ -1,43 +1,41 @@
 import { useState } from 'react';
-import { TopicCard } from '@/components/TopicCard';
+import { TopicList } from '@/components/TopicList';
+import { AddTopicForm } from '@/components/AddTopicForm';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { 
-  Plus, 
   Search, 
-  Filter,
   BookOpen,
   Clock,
-  CheckCircle
+  CheckCircle,
+  TrendingUp,
+  Target,
+  Zap,
+  Plus
 } from 'lucide-react';
-import { 
-  mockTopics, 
-  completeTopicReview,
-  type Topic 
-} from '@/data/mockData';
-import { useToast } from '@/hooks/use-toast';
+import { useTopics } from '@/hooks/useTopics';
 
 type FilterType = 'all' | 'due' | 'completed' | 'upcoming';
-type SortType = 'nextReview' | 'difficulty' | 'streak';
 
 export const TopicsPage = () => {
-  const [topics, setTopics] = useState<Topic[]>(mockTopics);
+  const { 
+    topics, 
+    loading, 
+    completeTopicReview, 
+    deleteTopic, 
+    getTodaysTopics, 
+    getOverdueTopics, 
+    getUpcomingTopics,
+    getStats 
+  } = useTopics();
+  
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<FilterType>('all');
-  const { toast } = useToast();
 
-  const handleCompleteReview = (topicId: string) => {
-    const topic = topics.find(t => t.id === topicId);
-    if (!topic) return;
-
-    setTopics(completeTopicReview(topicId));
-    
-    toast({
-      title: "Topic completed! 🎉",
-      description: `${topic.title} - Streak: ${topic.streak + 1} days`,
-    });
+  const handleCompleteReview = async (topicId: string) => {
+    await completeTopicReview(topicId);
   };
 
   const filteredTopics = topics.filter(topic => {
@@ -47,23 +45,30 @@ export const TopicsPage = () => {
     }
 
     // Status filter
+    const today = new Date().toISOString().split('T')[0];
     switch (activeFilter) {
       case 'due':
-        return topic.dueToday || topic.overdue;
+        return topic.next_review_date <= today && !topic.completed;
       case 'completed':
-        return topic.completed;
+        return topic.last_reviewed_at && 
+               topic.last_reviewed_at.split('T')[0] === today;
       case 'upcoming':
-        return !topic.dueToday && !topic.overdue && !topic.completed;
+        return topic.next_review_date > today;
       default:
         return true;
     }
   });
 
+  const stats = getStats();
+  const todaysTopics = getTodaysTopics();
+  const overdueTopics = getOverdueTopics();
+  const upcomingTopics = getUpcomingTopics();
+
   const filterOptions = [
     { id: 'all' as FilterType, label: 'All', count: topics.length },
-    { id: 'due' as FilterType, label: 'Due', count: topics.filter(t => t.dueToday || t.overdue).length },
-    { id: 'completed' as FilterType, label: 'Done', count: topics.filter(t => t.completed).length },
-    { id: 'upcoming' as FilterType, label: 'Future', count: topics.filter(t => !t.dueToday && !t.overdue && !t.completed).length },
+    { id: 'due' as FilterType, label: 'Due', count: todaysTopics.length + overdueTopics.length },
+    { id: 'completed' as FilterType, label: 'Done', count: stats.completedToday },
+    { id: 'upcoming' as FilterType, label: 'Future', count: upcomingTopics.length },
   ];
 
   const getFilterIcon = (filterId: FilterType) => {
@@ -75,30 +80,57 @@ export const TopicsPage = () => {
     }
   };
 
+  const getDifficultyIcon = (difficulty: string) => {
+    switch (difficulty) {
+      case 'easy': return <BookOpen className="h-4 w-4 text-accent" />;
+      case 'medium': return <Target className="h-4 w-4 text-primary" />;
+      case 'hard': return <Zap className="h-4 w-4 text-due" />;
+      default: return <Target className="h-4 w-4 text-primary" />;
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="max-w-md mx-auto p-4 pb-20 space-y-6">
+        <div className="animate-pulse space-y-4">
+          <div className="h-8 bg-primary/20 rounded"></div>
+          <div className="h-10 bg-primary/20 rounded"></div>
+          <div className="flex gap-2">
+            {[1,2,3,4].map(i => (
+              <div key={i} className="h-8 w-16 bg-primary/20 rounded"></div>
+            ))}
+          </div>
+          {[1,2,3].map(i => (
+            <div key={i} className="h-20 bg-primary/20 rounded"></div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-md mx-auto p-4 pb-20 space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Topics</h1>
-          <p className="text-sm text-muted-foreground">
-            {filteredTopics.length} of {topics.length} topics
-          </p>
-        </div>
-        <Button variant="gradient" size="sm">
-          <Plus className="h-4 w-4 mr-2" />
-          Add Topic
-        </Button>
+      <div className="text-center space-y-2">
+        <h1 className="text-2xl font-bold gradient-genz bg-clip-text text-transparent text-glow">
+          Your Topics
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          {filteredTopics.length} of {topics.length} topics • spaced repetition active
+        </p>
       </div>
+
+      {/* Add Topic Form */}
+      <AddTopicForm />
 
       {/* Search */}
       <div className="relative">
         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
-          placeholder="Search topics..."
+          placeholder="Search your topics..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="pl-9"
+          className="pl-9 bg-background/50 border-primary/20 focus:border-primary"
         />
       </div>
 
@@ -109,10 +141,10 @@ export const TopicsPage = () => {
             key={option.id}
             variant={activeFilter === option.id ? "default" : "secondary"}
             className={`
-              cursor-pointer transition-smooth whitespace-nowrap flex items-center gap-1
+              cursor-pointer transition-all duration-300 whitespace-nowrap flex items-center gap-1
               ${activeFilter === option.id 
-                ? 'bg-primary text-primary-foreground' 
-                : 'hover:bg-secondary/80'
+                ? 'gradient-primary text-primary-foreground shadow-floating' 
+                : 'hover:bg-secondary/80 border-primary/20'
               }
             `}
             onClick={() => setActiveFilter(option.id)}
@@ -124,31 +156,31 @@ export const TopicsPage = () => {
       </div>
 
       {/* Topics List */}
-      <div className="space-y-3">
+      <div className="space-y-4">
         {filteredTopics.length > 0 ? (
-          filteredTopics.map((topic) => (
-            <TopicCard
-              key={topic.id}
-              topic={topic}
-              onComplete={handleCompleteReview}
-            />
-          ))
+          <TopicList
+            topics={filteredTopics}
+            onComplete={handleCompleteReview}
+            onDelete={deleteTopic}
+            variant={activeFilter === 'upcoming' ? 'upcoming' : activeFilter === 'due' ? 'today' : 'all'}
+          />
         ) : (
-          <Card className="gradient-card border-border/50">
+          <Card className="gradient-card border-primary/20 shadow-floating">
             <CardContent className="flex flex-col items-center justify-center py-12">
-              <BookOpen className="h-12 w-12 text-muted-foreground mb-3" />
-              <h3 className="font-medium text-lg mb-2">No topics found</h3>
+              <BookOpen className="h-12 w-12 text-primary/50 mb-3" />
+              <h3 className="font-medium text-lg mb-2 text-primary">No topics found</h3>
               <p className="text-sm text-muted-foreground text-center mb-4">
                 {searchQuery 
                   ? "Try adjusting your search or filters" 
-                  : "Get started by adding your first topic"
+                  : "Get started by adding your first topic above"
                 }
               </p>
-              {!searchQuery && (
-                <Button variant="gradient">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add Your First Topic
-                </Button>
+              {!searchQuery && topics.length === 0 && (
+                <div className="text-center text-xs text-muted-foreground">
+                  <p>💡 Add topics you want to remember forever</p>
+                  <p>🧠 Our AI will schedule optimal review times</p>
+                  <p>🔔 Get notified before each review session</p>
+                </div>
               )}
             </CardContent>
           </Card>
@@ -156,30 +188,53 @@ export const TopicsPage = () => {
       </div>
 
       {/* Quick Stats */}
-      {filteredTopics.length > 0 && (
-        <Card className="gradient-card border-border/50">
+      {topics.length > 0 && (
+        <Card className="gradient-card border-primary/20 shadow-floating">
           <CardHeader>
-            <CardTitle className="text-base">Quick Stats</CardTitle>
+            <CardTitle className="text-base flex items-center gap-2 text-primary">
+              <TrendingUp className="h-4 w-4" />
+              Your Learning Stats
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-3 gap-4 text-center">
               <div>
-                <p className="text-2xl font-bold text-primary">
+                <p className="text-2xl font-bold text-accent">
                   {topics.filter(t => t.difficulty === 'easy').length}
                 </p>
-                <p className="text-xs text-muted-foreground">Easy</p>
+                <div className="flex items-center justify-center gap-1 text-xs text-muted-foreground">
+                  {getDifficultyIcon('easy')}
+                  <span>Easy</span>
+                </div>
               </div>
               <div>
                 <p className="text-2xl font-bold text-primary">
                   {topics.filter(t => t.difficulty === 'medium').length}
                 </p>
-                <p className="text-xs text-muted-foreground">Medium</p>
+                <div className="flex items-center justify-center gap-1 text-xs text-muted-foreground">
+                  {getDifficultyIcon('medium')}
+                  <span>Medium</span>
+                </div>
               </div>
               <div>
-                <p className="text-2xl font-bold text-primary">
+                <p className="text-2xl font-bold text-due">
                   {topics.filter(t => t.difficulty === 'hard').length}
                 </p>
-                <p className="text-xs text-muted-foreground">Hard</p>
+                <div className="flex items-center justify-center gap-1 text-xs text-muted-foreground">
+                  {getDifficultyIcon('hard')}
+                  <span>Hard</span>
+                </div>
+              </div>
+            </div>
+            
+            <div className="mt-4 pt-4 border-t border-border/50 grid grid-cols-2 gap-4 text-center">
+              <div>
+                <p className="text-lg font-bold text-primary">{Math.round(stats.averageStreak)}</p>
+                <p className="text-xs text-muted-foreground">Avg Streak</p>
+              </div>
+              <div>
+                <p className="text-lg font-bold text-accent">{stats.totalTopics}</p>
+                <p className="text-xs text-muted-foreground">Total Topics</p>
               </div>
             </div>
           </CardContent>

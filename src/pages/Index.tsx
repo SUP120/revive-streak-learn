@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Database, Smartphone, LogOut } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { NotificationSettings } from '@/components/NotificationSettings';
+import { NotificationTestCard } from '@/components/NotificationTestCard';
 
 const Index = () => {
   const { user, loading, signOut } = useAuth();
@@ -75,6 +76,8 @@ const Index = () => {
                 </Button>
               </CardContent>
             </Card>
+            
+            <NotificationTestCard />
             
             <NotificationSettings />
             
