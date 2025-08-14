@@ -47,12 +47,71 @@ export type Database = {
         }
         Relationships: []
       }
+      topics: {
+        Row: {
+          completed: boolean | null
+          created_at: string
+          current_interval_index: number | null
+          description: string | null
+          difficulty: string | null
+          id: string
+          last_reviewed_at: string | null
+          next_review_date: string
+          review_count: number | null
+          streak: number | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed?: boolean | null
+          created_at?: string
+          current_interval_index?: number | null
+          description?: string | null
+          difficulty?: string | null
+          id?: string
+          last_reviewed_at?: string | null
+          next_review_date?: string
+          review_count?: number | null
+          streak?: number | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed?: boolean | null
+          created_at?: string
+          current_interval_index?: number | null
+          description?: string | null
+          difficulty?: string | null
+          id?: string
+          last_reviewed_at?: string | null
+          next_review_date?: string
+          review_count?: number | null
+          streak?: number | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      complete_topic_review: {
+        Args: { topic_id: string }
+        Returns: {
+          next_review_date: string
+          review_count: number
+          success: boolean
+        }[]
+      }
+      get_days_until_review: {
+        Args: { next_review_date: string }
+        Returns: number
+      }
     }
     Enums: {
       [_ in never]: never
