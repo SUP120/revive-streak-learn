@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { TopicList } from '@/components/TopicList';
 import { AddTopicForm } from '@/components/AddTopicForm';
+import { SubscriptionPanel } from '@/components/SubscriptionPanel';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -119,6 +120,9 @@ export const TopicsPage = () => {
           {filteredTopics.length} of {topics.length} topics • spaced repetition active
         </p>
       </div>
+
+      {/* Subscription Panel */}
+      <SubscriptionPanel />
 
       {/* Add Topic Form */}
       <AddTopicForm />

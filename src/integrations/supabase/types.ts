@@ -20,6 +20,8 @@ export type Database = {
           created_at: string
           id: string
           streak_count: number | null
+          subscription_active: boolean | null
+          subscription_expires_at: string | null
           total_xp: number | null
           updated_at: string
           user_id: string
@@ -30,6 +32,8 @@ export type Database = {
           created_at?: string
           id?: string
           streak_count?: number | null
+          subscription_active?: boolean | null
+          subscription_expires_at?: string | null
           total_xp?: number | null
           updated_at?: string
           user_id: string
@@ -40,6 +44,8 @@ export type Database = {
           created_at?: string
           id?: string
           streak_count?: number | null
+          subscription_active?: boolean | null
+          subscription_expires_at?: string | null
           total_xp?: number | null
           updated_at?: string
           user_id?: string

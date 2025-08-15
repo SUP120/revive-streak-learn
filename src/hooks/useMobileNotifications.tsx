@@ -2,11 +2,14 @@ import { useEffect, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { PushNotifications } from '@capacitor/push-notifications';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/integrations/supabase/client';
 
 export const useMobileNotifications = () => {
   const [isRegistered, setIsRegistered] = useState(false);
   const [deviceToken, setDeviceToken] = useState<string | null>(null);
   const { toast } = useToast();
+  const { user } = useAuth();
 
   const initializeMobileNotifications = async () => {
     if (!Capacitor.isNativePlatform()) {
@@ -48,6 +51,23 @@ export const useMobileNotifications = () => {
     }
   };
 
+  // Register user with OneSignal
+  const registerWithOneSignal = async (token: string) => {
+    if (!user?.id) return;
+    
+    try {
+      await supabase.functions.invoke('register-onesignal-user', {
+        body: {
+          userId: user.id,
+          deviceToken: token,
+          email: user.email
+        }
+      });
+    } catch (error) {
+      console.error('Error registering with OneSignal:', error);
+    }
+  };
+
   useEffect(() => {
     if (Capacitor.isNativePlatform()) {
       // Set up notification listeners
@@ -55,6 +75,8 @@ export const useMobileNotifications = () => {
         console.log('Push notification token:', token.value);
         setDeviceToken(token.value);
         setIsRegistered(true);
+        // Register with OneSignal
+        registerWithOneSignal(token.value);
       });
 
       PushNotifications.addListener('registrationError', (error) => {

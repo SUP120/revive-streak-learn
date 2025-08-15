@@ -4,8 +4,9 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Plus, BookOpen, Zap, Target } from 'lucide-react';
+import { Plus, BookOpen, Zap, Target, Crown } from 'lucide-react';
 import { useTopics } from '@/hooks/useTopics';
+import { useSubscription } from '@/hooks/useSubscription';
 
 interface AddTopicFormProps {
   onSuccess?: () => void;
@@ -19,10 +20,16 @@ export const AddTopicForm = ({ onSuccess }: AddTopicFormProps) => {
   const [loading, setLoading] = useState(false);
   
   const { addTopic } = useTopics();
+  const { canAddTopic, initiateSubscription } = useSubscription();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
+
+    if (!canAddTopic()) {
+      initiateSubscription();
+      return;
+    }
 
     setLoading(true);
     const success = await addTopic({
@@ -53,12 +60,22 @@ export const AddTopicForm = ({ onSuccess }: AddTopicFormProps) => {
   if (!isOpen) {
     return (
       <Button 
-        onClick={() => setIsOpen(true)}
+        onClick={() => canAddTopic() ? setIsOpen(true) : initiateSubscription()}
         className="w-full gradient-genz text-glow shadow-neon hover:shadow-floating transition-all duration-300"
         size="lg"
+        disabled={!canAddTopic()}
       >
-        <Plus className="h-5 w-5 mr-2" />
-        Add New Topic
+        {canAddTopic() ? (
+          <>
+            <Plus className="h-5 w-5 mr-2" />
+            Add New Topic
+          </>
+        ) : (
+          <>
+            <Crown className="h-5 w-5 mr-2" />
+            Upgrade to Add More Topics
+          </>
+        )}
       </Button>
     );
   }

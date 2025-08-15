@@ -35,12 +35,16 @@ export const useSubscription = () => {
       setLoading(true);
       const weekStart = getWeekStart();
       
-      // Check if user has subscription (you can implement Play Store verification here)
-      const { data: profile } = await supabase
+      // Check if user has subscription from profiles table
+      const { data: profile, error: profileError } = await supabase
         .from('profiles')
-        .select('*')
+        .select('subscription_active, subscription_expires_at')
         .eq('user_id', user.id)
-        .single();
+        .maybeSingle();
+
+      if (profileError) {
+        console.error('Error fetching profile:', profileError);
+      }
 
       // Count topics created this week
       const { count } = await supabase
