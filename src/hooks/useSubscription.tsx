@@ -2,11 +2,14 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { Capacitor } from '@capacitor/core';
 
 interface SubscriptionData {
   isSubscribed: boolean;
   weeklyTopicsCount: number;
   weekStart: Date;
+  subscriptionType: 'free' | 'premium';
+  expiresAt?: Date;
 }
 
 export const useSubscription = () => {
@@ -15,9 +18,12 @@ export const useSubscription = () => {
   const [subscription, setSubscription] = useState<SubscriptionData>({
     isSubscribed: false,
     weeklyTopicsCount: 0,
-    weekStart: new Date()
+    weekStart: new Date(),
+    subscriptionType: 'free'
   });
   const [loading, setLoading] = useState(true);
+  const [purchasing, setPurchasing] = useState(false);
+  const isMobile = Capacitor.isNativePlatform();
 
   const getWeekStart = () => {
     const now = new Date();
@@ -53,10 +59,15 @@ export const useSubscription = () => {
         .eq('user_id', user.id)
         .gte('created_at', weekStart.toISOString());
 
+      const isActive = profile?.subscription_active || false;
+      const expiresAt = profile?.subscription_expires_at ? new Date(profile.subscription_expires_at) : undefined;
+
       setSubscription({
-        isSubscribed: profile?.subscription_active || false,
+        isSubscribed: isActive,
         weeklyTopicsCount: count || 0,
-        weekStart
+        weekStart,
+        subscriptionType: isActive ? 'premium' : 'free',
+        expiresAt
       });
     } catch (error) {
       console.error('Error fetching subscription:', error);
@@ -69,27 +80,59 @@ export const useSubscription = () => {
     return subscription.isSubscribed || subscription.weeklyTopicsCount < 5;
   };
 
-  const initiateSubscription = () => {
-    // Guide user to Play Store subscription
+  const initializeInAppPurchases = async () => {
+    if (!isMobile) return;
+
     toast({
-      title: "Subscription Required",
-      description: "Upgrade to Premium for unlimited topics. Redirecting to Play Store...",
+      title: "Mobile Billing Setup",
+      description: "In-app purchases will be available once the app is published to Play Store",
     });
-    
-    // For Android, this would open Play Store
-    // For now, we'll show instructions
-    window.open('https://play.google.com/store', '_blank');
+  };
+
+  const purchaseSubscription = async () => {
+    if (!isMobile) {
+      // For web, show instructions
+      toast({
+        title: "Mobile App Required",
+        description: "Premium subscriptions are available in the mobile app. Please download from Play Store.",
+      });
+      return;
+    }
+
+    toast({
+      title: "Coming Soon",
+      description: "In-app purchases will be enabled once the app is published to Play Store",
+    });
+  };
+
+  const initiateSubscription = () => {
+    if (isMobile) {
+      purchaseSubscription();
+    } else {
+      toast({
+        title: "Premium Available on Mobile",
+        description: "Download our mobile app from Play Store to subscribe to premium features.",
+      });
+      // You can add a link to Play Store here
+      window.open('https://play.google.com/store/apps/details?id=your.app.id', '_blank');
+    }
   };
 
   useEffect(() => {
     fetchSubscription();
-  }, [user]);
+    if (isMobile && user) {
+      initializeInAppPurchases();
+    }
+  }, [user, isMobile]);
 
   return {
     subscription,
     loading,
+    purchasing,
     canAddTopic,
     initiateSubscription,
-    refreshSubscription: fetchSubscription
+    purchaseSubscription,
+    refreshSubscription: fetchSubscription,
+    isMobile
   };
 };

@@ -25,3 +25,6 @@ verify_jwt = false
 
 [functions.register-onesignal-user]
 verify_jwt = false
+
+[functions.verify-purchase]
+verify_jwt = false

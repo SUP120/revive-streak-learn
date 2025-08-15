@@ -82,6 +82,8 @@ const Index = () => {
             
             <NotificationSettings />
             
+            <AdminNotificationPanel />
+            
             <Card className="gradient-card border-border/50">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">

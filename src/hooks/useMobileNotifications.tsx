@@ -14,6 +14,11 @@ export const useMobileNotifications = () => {
   const initializeMobileNotifications = async () => {
     if (!Capacitor.isNativePlatform()) {
       console.log('Not on native platform, skipping mobile notification setup');
+      toast({
+        title: "Web Platform Detected",
+        description: "Mobile notifications work on native app only. Use browser notifications instead.",
+        variant: "default",
+      });
       return false;
     }
 
@@ -69,6 +74,7 @@ export const useMobileNotifications = () => {
   };
 
   useEffect(() => {
+    // Only set up listeners on native platforms
     if (Capacitor.isNativePlatform()) {
       // Set up notification listeners
       PushNotifications.addListener('registration', (token) => {
@@ -105,13 +111,17 @@ export const useMobileNotifications = () => {
 
       // Auto-initialize if on mobile
       initializeMobileNotifications();
+    } else {
+      console.log('Web platform detected - mobile notifications not available');
     }
 
     return () => {
-      // Cleanup listeners
-      PushNotifications.removeAllListeners();
+      // Only cleanup listeners if on native platform
+      if (Capacitor.isNativePlatform()) {
+        PushNotifications.removeAllListeners();
+      }
     };
-  }, []);
+  }, [user]);
 
   return {
     isRegistered,
