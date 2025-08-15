@@ -36,8 +36,7 @@ Deno.serve(async (req) => {
         title,
         user_id,
         next_review_date,
-        review_count,
-        profiles!inner(username)
+        review_count
       `)
       .eq('next_review_date', new Date().toISOString().split('T')[0])
 

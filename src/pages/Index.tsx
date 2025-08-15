@@ -10,6 +10,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { NotificationSettings } from '@/components/NotificationSettings';
 import { NotificationTestCard } from '@/components/NotificationTestCard';
 import { AdminNotificationPanel } from '@/components/AdminNotificationPanel';
+import { OneSignalSetup } from '@/components/OneSignalSetup';
 
 const Index = () => {
   const { user, loading, signOut } = useAuth();
@@ -81,6 +82,8 @@ const Index = () => {
             <NotificationTestCard />
             
             <NotificationSettings />
+            
+            <OneSignalSetup />
             
             <AdminNotificationPanel />
             

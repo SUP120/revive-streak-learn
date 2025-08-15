@@ -68,6 +68,11 @@ export const useMobileNotifications = () => {
           email: user.email
         }
       });
+      
+      toast({
+        title: "OneSignal Registration",
+        description: "Device registered for notifications from OneSignal dashboard",
+      });
     } catch (error) {
       console.error('Error registering with OneSignal:', error);
     }
