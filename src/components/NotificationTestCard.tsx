@@ -15,6 +15,7 @@ import {
   Globe
 } from 'lucide-react';
 import { useNotifications } from '@/hooks/useNotifications';
+import { useMobileNotifications } from '@/hooks/useMobileNotifications';
 import { useToast } from '@/hooks/use-toast';
 
 export const NotificationTestCard = () => {
@@ -27,6 +28,11 @@ export const NotificationTestCard = () => {
     requestPermission,
     sendImmediateReminder 
   } = useNotifications();
+  const { 
+    isRegistered: mobileRegistered, 
+    isMobile, 
+    initializeMobileNotifications 
+  } = useMobileNotifications();
   const { toast } = useToast();
 
   const handleInitialize = async () => {
@@ -85,7 +91,7 @@ export const NotificationTestCard = () => {
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Status Indicators */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-3 gap-3">
           <div className="flex items-center gap-2 p-3 rounded-lg bg-background/50">
             <initStatus.icon className={`h-4 w-4 ${initStatus.color}`} />
             <div>
@@ -98,6 +104,25 @@ export const NotificationTestCard = () => {
             <div>
               <p className="text-sm font-medium">{permStatus.status}</p>
               <p className="text-xs text-muted-foreground">Browser</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 p-3 rounded-lg bg-background/50">
+            {isMobile ? (
+              mobileRegistered ? (
+                <CheckCircle2 className="h-4 w-4 text-accent" />
+              ) : (
+                <Smartphone className="h-4 w-4 text-streak" />
+              )
+            ) : (
+              <Globe className="h-4 w-4 text-muted-foreground" />
+            )}
+            <div>
+              <p className="text-sm font-medium">
+                {isMobile ? (mobileRegistered ? 'Mobile Ready' : 'Mobile Setup') : 'Web Only'}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {isMobile ? 'Native App' : 'Browser'}
+              </p>
             </div>
           </div>
         </div>

@@ -9,6 +9,7 @@ import { Database, Smartphone, LogOut } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { NotificationSettings } from '@/components/NotificationSettings';
 import { NotificationTestCard } from '@/components/NotificationTestCard';
+import { AdminNotificationPanel } from '@/components/AdminNotificationPanel';
 
 const Index = () => {
   const { user, loading, signOut } = useAuth();
@@ -80,6 +81,8 @@ const Index = () => {
             <NotificationTestCard />
             
             <NotificationSettings />
+            
+            <AdminNotificationPanel />
             
             <Card className="gradient-card border-border/50">
               <CardHeader>
