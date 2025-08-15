@@ -22,3 +22,6 @@ verify_jwt = false
 
 [functions.check-review-reminders]
 verify_jwt = false
+
+[functions.register-onesignal-user]
+verify_jwt = false
