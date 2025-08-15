@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { PushNotifications } from '@capacitor/push-notifications';
@@ -8,43 +9,57 @@ import { supabase } from '@/integrations/supabase/client';
 export const useMobileNotifications = () => {
   const [isRegistered, setIsRegistered] = useState(false);
   const [deviceToken, setDeviceToken] = useState<string | null>(null);
+  const [permissionStatus, setPermissionStatus] = useState<string>('prompt');
   const { toast } = useToast();
   const { user } = useAuth();
 
   const initializeMobileNotifications = async () => {
     if (!Capacitor.isNativePlatform()) {
       console.log('Not on native platform, skipping mobile notification setup');
-      toast({
-        title: "Web Platform Detected",
-        description: "Mobile notifications work on native app only. Use browser notifications instead.",
-        variant: "default",
-      });
       return false;
     }
 
     try {
-      // Request permission
-      const permResult = await PushNotifications.requestPermissions();
-      
-      if (permResult.receive === 'granted') {
-        // Register for push notifications
-        await PushNotifications.register();
-        setIsRegistered(true);
+      // Check current permission status
+      const permResult = await PushNotifications.checkPermissions();
+      console.log('Current permission status:', permResult);
+      setPermissionStatus(permResult.receive);
+
+      if (permResult.receive === 'prompt') {
+        // Request permission if not asked before
+        const requestResult = await PushNotifications.requestPermissions();
+        setPermissionStatus(requestResult.receive);
         
+        if (requestResult.receive === 'granted') {
+          toast({
+            title: "Notification Permission Granted! ✅",
+            description: "You'll receive push notifications on this device",
+          });
+        } else {
+          toast({
+            title: "Notification Permission Denied ❌",
+            description: "You can enable notifications later in device settings",
+            variant: "destructive",
+          });
+          return false;
+        }
+      } else if (permResult.receive === 'denied') {
         toast({
-          title: "Mobile Notifications Enabled",
-          description: "You'll receive push notifications on this device",
-        });
-        
-        return true;
-      } else {
-        toast({
-          title: "Notification Permission Denied",
-          description: "Enable notifications in device settings to receive reminders",
+          title: "Notification Permission Required",
+          description: "Please enable notifications in your device settings",
           variant: "destructive",
         });
         return false;
       }
+
+      // Only register if permission is granted
+      if (permResult.receive === 'granted' || permissionStatus === 'granted') {
+        await PushNotifications.register();
+        console.log('Push notification registration initiated');
+        return true;
+      }
+
+      return false;
     } catch (error) {
       console.error('Failed to initialize mobile notifications:', error);
       toast({
@@ -70,22 +85,35 @@ export const useMobileNotifications = () => {
       });
       
       toast({
-        title: "OneSignal Registration",
-        description: "Device registered for notifications from OneSignal dashboard",
+        title: "OneSignal Registration Complete! 🚀",
+        description: "Device ready to receive notifications from OneSignal dashboard",
       });
     } catch (error) {
       console.error('Error registering with OneSignal:', error);
+      toast({
+        title: "OneSignal Registration Failed",
+        description: "Could not register device with OneSignal",
+        variant: "destructive",
+      });
     }
   };
 
   useEffect(() => {
     // Only set up listeners on native platforms
     if (Capacitor.isNativePlatform()) {
+      console.log('Setting up push notification listeners...');
+
       // Set up notification listeners
       PushNotifications.addListener('registration', (token) => {
-        console.log('Push notification token:', token.value);
+        console.log('Push notification token received:', token.value);
         setDeviceToken(token.value);
         setIsRegistered(true);
+        
+        toast({
+          title: "Device Token Received! 📱",
+          description: "Registering with OneSignal...",
+        });
+        
         // Register with OneSignal
         registerWithOneSignal(token.value);
       });
@@ -93,7 +121,7 @@ export const useMobileNotifications = () => {
       PushNotifications.addListener('registrationError', (error) => {
         console.error('Push notification registration error:', error);
         toast({
-          title: "Registration Failed",
+          title: "Registration Failed ❌",
           description: "Failed to register for push notifications",
           variant: "destructive",
         });
@@ -101,11 +129,16 @@ export const useMobileNotifications = () => {
 
       PushNotifications.addListener('pushNotificationReceived', (notification) => {
         console.log('Push notification received:', notification);
-        // Handle received notification
+        
+        toast({
+          title: "Notification Received! 🔔",
+          description: notification.body || "New notification received",
+        });
       });
 
       PushNotifications.addListener('pushNotificationActionPerformed', (notification) => {
         console.log('Push notification action performed:', notification);
+        
         // Handle notification tap - could navigate to specific topic
         if (notification.notification.data?.topicId) {
           window.location.href = `/?topic=${notification.notification.data.topicId}`;
@@ -114,8 +147,11 @@ export const useMobileNotifications = () => {
         }
       });
 
-      // Auto-initialize if on mobile
-      initializeMobileNotifications();
+      // Auto-initialize when component mounts and user is available
+      if (user) {
+        console.log('Auto-initializing mobile notifications...');
+        initializeMobileNotifications();
+      }
     } else {
       console.log('Web platform detected - mobile notifications not available');
     }
@@ -131,6 +167,7 @@ export const useMobileNotifications = () => {
   return {
     isRegistered,
     deviceToken,
+    permissionStatus,
     initializeMobileNotifications,
     isMobile: Capacitor.isNativePlatform(),
   };
