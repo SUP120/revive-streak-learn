@@ -115,7 +115,9 @@ export const useMobileNotifications = () => {
         });
         
         // Register with OneSignal
-        registerWithOneSignal(token.value);
+        if (user) {
+          registerWithOneSignal(token.value);
+        }
       });
 
       PushNotifications.addListener('registrationError', (error) => {
@@ -147,11 +149,9 @@ export const useMobileNotifications = () => {
         }
       });
 
-      // Auto-initialize when component mounts and user is available
-      if (user) {
-        console.log('Auto-initializing mobile notifications...');
-        initializeMobileNotifications();
-      }
+      // Auto-initialize immediately when hook is called (app startup)
+      console.log('Auto-initializing mobile notifications on app startup...');
+      initializeMobileNotifications();
     } else {
       console.log('Web platform detected - mobile notifications not available');
     }
@@ -162,7 +162,14 @@ export const useMobileNotifications = () => {
         PushNotifications.removeAllListeners();
       }
     };
-  }, [user]);
+  }, []);
+
+  // Separate effect for user-dependent operations
+  useEffect(() => {
+    if (user && deviceToken && !isRegistered) {
+      registerWithOneSignal(deviceToken);
+    }
+  }, [user, deviceToken]);
 
   return {
     isRegistered,
