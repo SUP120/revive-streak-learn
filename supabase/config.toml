@@ -28,3 +28,6 @@ verify_jwt = false
 
 [functions.verify-purchase]
 verify_jwt = false
+
+[functions.send-fcm-notification]
+verify_jwt = false

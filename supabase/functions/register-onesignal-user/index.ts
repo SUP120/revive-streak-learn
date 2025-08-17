@@ -35,6 +35,12 @@ Deno.serve(async (req) => {
       )
     }
 
+    // Determine device type based on token format
+    const isAndroid = deviceToken.includes(':') || deviceToken.length > 100
+    const deviceType = isAndroid ? 1 : 0 // 1 = Android, 0 = iOS
+
+    console.log(`Registering device - Type: ${deviceType === 1 ? 'Android' : 'iOS'}, User: ${userId}`)
+
     // Register user with OneSignal using external user ID
     const oneSignalResponse = await fetch('https://onesignal.com/api/v1/players', {
       method: 'POST',
@@ -44,12 +50,13 @@ Deno.serve(async (req) => {
       },
       body: JSON.stringify({
         app_id: oneSignalAppId,
-        device_type: 1, // Android
+        device_type: deviceType,
         identifier: deviceToken,
         external_user_id: userId,
         tags: {
           email: email,
-          user_id: userId
+          user_id: userId,
+          platform: deviceType === 1 ? 'android' : 'ios'
         }
       })
     })

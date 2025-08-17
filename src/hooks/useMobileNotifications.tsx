@@ -166,8 +166,10 @@ export const useMobileNotifications = () => {
 
   // Separate effect for user-dependent operations
   useEffect(() => {
-    if (user && deviceToken && !isRegistered) {
+    if (user && deviceToken) {
+      console.log('User and device token available, registering with OneSignal...');
       registerWithOneSignal(deviceToken);
+      setIsRegistered(true);
     }
   }, [user, deviceToken]);
 
