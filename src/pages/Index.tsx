@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Database, Smartphone, LogOut } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { useMobileNotifications } from '@/hooks/useMobileNotifications';
 import { NotificationSettings } from '@/components/NotificationSettings';
 import { NotificationTestCard } from '@/components/NotificationTestCard';
 import { AdminNotificationPanel } from '@/components/AdminNotificationPanel';
@@ -15,6 +16,9 @@ import { OneSignalSetup } from '@/components/OneSignalSetup';
 const Index = () => {
   const { user, loading, signOut } = useAuth();
   const [activeTab, setActiveTab] = useState('today');
+  
+  // Initialize mobile notifications for Android
+  useMobileNotifications();
 
   // Redirect to auth if not authenticated
   if (!user && !loading) {
