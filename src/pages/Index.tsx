@@ -38,10 +38,17 @@ const Index = () => {
         return <TopicsPage />;
       case 'stats':
         return (
-          <div className="max-w-md mx-auto p-4 pb-20">
-            <Card className="gradient-card border-border/50">
+          <div className="max-w-md mx-auto p-4 pb-20 min-h-screen space-y-6">
+            <div className="text-center space-y-2">
+              <h1 className="text-2xl font-bold gradient-genz bg-clip-text text-transparent text-glow">
+                Your Stats
+              </h1>
+              <p className="text-sm text-muted-foreground">Track your learning progress</p>
+            </div>
+            
+            <Card className="glass-effect neon-border hover-lift">
               <CardHeader>
-                <CardTitle>Statistics</CardTitle>
+                <CardTitle className="text-primary text-glow">Statistics</CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-muted-foreground">
@@ -53,10 +60,17 @@ const Index = () => {
         );
       case 'settings':
         return (
-          <div className="max-w-md mx-auto p-4 pb-20 space-y-4">
-            <Card className="gradient-card border-border/50">
+          <div className="max-w-md mx-auto p-4 pb-20 space-y-6 min-h-screen">
+            <div className="text-center space-y-2">
+              <h1 className="text-2xl font-bold gradient-genz bg-clip-text text-transparent text-glow">
+                Settings
+              </h1>
+              <p className="text-sm text-muted-foreground">Manage your account and preferences</p>
+            </div>
+            
+            <Card className="glass-effect neon-border hover-lift">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+                <CardTitle className="flex items-center gap-2 text-primary text-glow">
                   <Database className="h-5 w-5" />
                   Account Settings
                 </CardTitle>
@@ -64,14 +78,14 @@ const Index = () => {
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <p className="text-sm text-muted-foreground">
-                    Signed in as: <span className="font-medium">{user?.email}</span>
+                    Signed in as: <span className="font-medium text-primary">{user?.email}</span>
                   </p>
                 </div>
                 <Button 
                   variant="outline" 
                   size="sm" 
                   onClick={signOut}
-                  className="flex items-center gap-2"
+                  className="flex items-center gap-2 hover-lift border-primary/30 hover:bg-primary/10 hover:text-primary"
                 >
                   <LogOut className="h-4 w-4" />
                   Sign Out
@@ -87,9 +101,9 @@ const Index = () => {
             
             <AdminNotificationPanel />
             
-            <Card className="gradient-card border-border/50">
+            <Card className="glass-effect border-accent/30 hover-lift">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+                <CardTitle className="flex items-center gap-2 text-accent text-glow">
                   <Smartphone className="h-5 w-5" />
                   Mobile App
                 </CardTitle>
@@ -98,7 +112,7 @@ const Index = () => {
                 <p className="text-sm text-muted-foreground mb-3">
                   This app is designed mobile-first and can be converted to a native mobile app using Capacitor.
                 </p>
-                <Button variant="outline" size="sm" disabled>
+                <Button variant="outline" size="sm" disabled className="border-accent/30">
                   Setup Mobile App (Coming Soon)
                 </Button>
               </CardContent>

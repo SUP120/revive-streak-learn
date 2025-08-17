@@ -16,7 +16,7 @@ export const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-card/95 backdrop-blur-sm border-t border-border z-50">
+    <nav className="fixed bottom-0 left-0 right-0 glass-effect border-t border-primary/30 z-50 shadow-neon">
       <div className="flex items-center justify-around py-2 px-4 max-w-md mx-auto">
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -29,10 +29,10 @@ export const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
               size="sm"
               onClick={() => onTabChange(item.id)}
               className={cn(
-                "flex flex-col items-center gap-1 h-auto py-2 px-3 transition-smooth",
+                "flex flex-col items-center gap-1 h-auto py-2 px-3 transition-smooth hover-lift",
                 isActive 
-                  ? "text-primary bg-primary/10" 
-                  : "text-muted-foreground hover:text-foreground"
+                  ? "text-primary text-glow bg-primary/20 border border-primary/30 rounded-lg shadow-neon" 
+                  : "text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg"
               )}
             >
               <Icon className="h-4 w-4" />

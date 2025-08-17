@@ -53,17 +53,19 @@ export const AuthPage = () => {
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="w-full max-w-md space-y-6">
-        <div className="text-center space-y-2">
+        <div className="text-center space-y-4">
           <div className="flex justify-center">
-            <div className="rounded-full bg-primary/10 p-3">
-              <BookOpen className="h-6 w-6 text-primary" />
+            <div className="rounded-full glass-effect neon-border p-4">
+              <BookOpen className="h-8 w-8 text-primary text-glow" />
             </div>
           </div>
-          <h1 className="text-2xl font-bold">Welcome to StudySpace</h1>
+          <h1 className="text-3xl font-bold gradient-genz bg-clip-text text-transparent text-glow">
+            Welcome to Rewise
+          </h1>
           <p className="text-muted-foreground">Your spaced repetition learning companion</p>
         </div>
 
-        <Card className="gradient-card border-border/50">
+        <Card className="glass-effect neon-border hover-lift">
           <Tabs defaultValue="signin" className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-4">
               <TabsTrigger value="signin">Sign In</TabsTrigger>

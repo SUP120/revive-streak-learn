@@ -110,7 +110,7 @@ export const TopicsPage = () => {
   }
 
   return (
-    <div className="max-w-md mx-auto p-4 pb-20 space-y-6">
+    <div className="max-w-md mx-auto p-4 pb-20 space-y-6 min-h-screen">
       {/* Header */}
       <div className="text-center space-y-2">
         <h1 className="text-2xl font-bold gradient-genz bg-clip-text text-transparent text-glow">
@@ -169,7 +169,7 @@ export const TopicsPage = () => {
             variant={activeFilter === 'upcoming' ? 'upcoming' : activeFilter === 'due' ? 'today' : 'all'}
           />
         ) : (
-          <Card className="gradient-card border-primary/20 shadow-floating">
+          <Card className="glass-effect neon-border hover-lift">
             <CardContent className="flex flex-col items-center justify-center py-12">
               <BookOpen className="h-12 w-12 text-primary/50 mb-3" />
               <h3 className="font-medium text-lg mb-2 text-primary">No topics found</h3>
@@ -193,7 +193,7 @@ export const TopicsPage = () => {
 
       {/* Quick Stats */}
       {topics.length > 0 && (
-        <Card className="gradient-card border-primary/20 shadow-floating">
+        <Card className="glass-effect neon-border hover-lift">
           <CardHeader>
             <CardTitle className="text-base flex items-center gap-2 text-primary">
               <TrendingUp className="h-4 w-4" />

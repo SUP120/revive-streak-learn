@@ -58,7 +58,7 @@ export const TodayPage = () => {
   }
 
   return (
-    <div className="max-w-md mx-auto p-4 pb-20 space-y-6">
+    <div className="max-w-md mx-auto p-4 pb-20 space-y-6 min-h-screen">
       {/* Gen Z Header */}
       <div className="text-center space-y-3 relative">
         <div className="absolute inset-0 gradient-genz opacity-20 blur-3xl rounded-full"></div>
@@ -74,7 +74,7 @@ export const TodayPage = () => {
       </div>
 
       {/* About Our Strategy */}
-      <Card className="gradient-card border-primary/20 shadow-neon">
+      <Card className="glass-effect neon-border hover-lift">
         <CardHeader className="pb-3">
           <CardTitle className="text-lg flex items-center gap-2 text-primary">
             <Brain className="h-5 w-5" />
@@ -109,7 +109,7 @@ export const TodayPage = () => {
       <AddTopicForm />
 
       {/* Daily Progress Overview */}
-      <Card className="gradient-card border-primary/20 shadow-floating">
+      <Card className="glass-effect neon-border hover-lift">
         <CardHeader className="text-center pb-2">
           <CardTitle className="text-lg flex items-center justify-center gap-2 text-primary">
             <Target className="h-5 w-5" />
@@ -131,27 +131,27 @@ export const TodayPage = () => {
 
       {/* Quick Stats */}
       <div className="grid grid-cols-3 gap-3">
-        <Card className="gradient-card border-primary/20 text-center">
+        <Card className="glass-effect hover-lift text-center border-primary/30">
           <CardContent className="p-3">
-            <div className="text-2xl font-bold text-primary">{stats.totalTopics}</div>
+            <div className="text-2xl font-bold text-primary text-glow">{stats.totalTopics}</div>
             <div className="text-xs text-muted-foreground flex items-center justify-center gap-1">
               <BookOpen className="h-3 w-3" />
               topics
             </div>
           </CardContent>
         </Card>
-        <Card className="gradient-card border-accent/20 text-center">
+        <Card className="glass-effect hover-lift text-center border-accent/30">
           <CardContent className="p-3">
-            <div className="text-2xl font-bold text-accent">{Math.round(stats.averageStreak)}</div>
+            <div className="text-2xl font-bold text-accent text-glow">{Math.round(stats.averageStreak)}</div>
             <div className="text-xs text-muted-foreground flex items-center justify-center gap-1">
               <TrendingUp className="h-3 w-3" />
               avg streak
             </div>
           </CardContent>
         </Card>
-        <Card className="gradient-card border-due/20 text-center">
+        <Card className="glass-effect hover-lift text-center border-due/30">
           <CardContent className="p-3">
-            <div className="text-2xl font-bold text-due">{stats.overdueTopics}</div>
+            <div className="text-2xl font-bold text-due text-glow">{stats.overdueTopics}</div>
             <div className="text-xs text-muted-foreground flex items-center justify-center gap-1">
               <AlertCircle className="h-3 w-3" />
               overdue
@@ -162,7 +162,7 @@ export const TodayPage = () => {
 
       {/* Overdue Topics (if any) */}
       {overdueTopics.length > 0 && (
-        <Card className="border-due/30 bg-gradient-to-br from-due/10 to-due/5 shadow-floating">
+        <Card className="glass-effect border-due/50 hover-lift shadow-neon">
           <CardHeader className="pb-3">
             <CardTitle className="text-lg flex items-center gap-2 text-due">
               <AlertCircle className="h-5 w-5" />
@@ -181,7 +181,7 @@ export const TodayPage = () => {
       )}
 
       {/* Today's Reviews */}
-      <Card className="gradient-card border-primary/20 shadow-floating">
+      <Card className="glass-effect neon-border hover-lift">
         <CardHeader className="pb-3">
           <CardTitle className="text-lg flex items-center gap-2 text-primary">
             <Clock className="h-5 w-5" />
